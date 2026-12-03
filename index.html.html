@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desafío HSE Mecatrónica SENA</title>
+<style>
+:root{--am:#FFD400;--ne:#111;--ro:#D71920;--az:#0057B8;--ve:#009A44;--gr:#f3f3f0;--tx:#1b1b1b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--gr);color:var(--tx);line-height:1.45}
+header{background:var(--ne);color:var(--am);padding:14px 16px;border-bottom:8px solid var(--am);text-align:center;font-weight:800;letter-spacing:.3px}
+header small{display:block;color:#fff;font-weight:500;font-size:.8rem}
+header{position:relative}
+#snd{position:absolute;right:10px;top:10px;min-height:40px;padding:6px 12px;border:2px solid var(--am);background:var(--ne);color:var(--am);border-radius:10px;font-weight:700;cursor:pointer;font-size:.85rem}
+#snd:focus-visible{outline:3px solid #fff;outline-offset:2px}
+main{max-width:760px;margin:0 auto;padding:16px}
+.card{background:#fff;border:2px solid var(--ne);border-radius:14px;padding:18px;margin-bottom:14px}
+h1,h2,h3{margin:.2em 0 .4em}
+h2{font-size:1.25rem}
+.btn{display:block;width:100%;min-height:52px;padding:12px 16px;border:2px solid var(--ne);background:#fff;border-radius:12px;font-size:1rem;text-align:left;cursor:pointer;margin:10px 0;color:var(--tx)}
+.btn:hover:not(:disabled){background:#fff7cc}
+.btn:focus-visible,.go:focus-visible,input:focus-visible{outline:4px solid var(--az);outline-offset:2px}
+.btn .l{display:inline-block;width:30px;height:30px;line-height:30px;text-align:center;border-radius:50%;background:var(--ne);color:var(--am);font-weight:800;margin-right:10px}
+.btn.ok{background:#d6f5e0;border-color:var(--ve)}
+.btn.bad{background:#fde0e0;border-color:var(--ro)}
+.btn:disabled{cursor:default;opacity:1}
+.go{display:block;width:100%;min-height:54px;border:0;border-radius:12px;background:var(--am);color:var(--ne);font-weight:800;font-size:1.1rem;cursor:pointer;margin-top:12px}
+.go:hover{filter:brightness(.95)}
+a.go{text-align:center;text-decoration:none;padding-top:16px}
+#again{background:#fff;border:2px solid var(--ne)}
+label{display:block;margin-top:10px}
+input[type=text],input[type=email]{width:100%;min-height:50px;padding:10px 12px;font-size:1.05rem;border:2px solid var(--ne);border-radius:10px}
+.bar{height:10px;background:#ddd;border-radius:6px;overflow:hidden}
+.bar>div{height:100%;background:var(--ve);transition:width .3s}
+.top{display:flex;justify-content:space-between;gap:8px;font-weight:700;margin:6px 0;flex-wrap:wrap}
+.chip{background:var(--ne);color:var(--am);padding:3px 10px;border-radius:20px;font-size:.9rem}
+.fb{border-left:8px solid var(--ve);background:#f1fbf4;padding:12px 14px;border-radius:8px;margin-top:12px}
+.fb.bad{border-color:var(--ro);background:#fff3f3}
+.fb p{margin:.5em 0}
+.sign{width:180px;height:180px;display:block;margin:10px auto}
+.big{font-size:3rem;font-weight:900;text-align:center;margin:0}
+.rank{text-align:center;font-size:1.5rem;font-weight:800;background:var(--am);border:3px solid var(--ne);border-radius:12px;padding:10px;margin:10px 0}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+td,th{border-bottom:1px solid #ccc;padding:6px;text-align:left}
+.rev{margin:.4em 0;padding-left:1.1em}
+.muted{color:#555;font-size:.9rem}
+</style>
+</head>
+<body>
+<header><button id="snd" type="button" aria-pressed="true">🔊 Sonido: sí</button>DESAFÍO HSE · MECATRÓNICA SENA<small>Inspector de Seguridad Industrial</small></header>
+<main id="app"></main>
+
+<script>
+const DATA = {
+  "juego": {
+    "titulo": "Desafío HSE Mecatrónica SENA: Inspector de Seguridad",
+    "version": "2.0",
+    "idioma": "es-CO",
+    "puntaje_maximo": 150,
+    "rangos": [
+      { "nombre": "Inspector Élite", "min": 135, "max": 150 },
+      { "nombre": "Inspector Certificado", "min": 105, "max": 134 },
+      { "nombre": "Inspector en Formación", "min": 75, "max": 104 },
+      { "nombre": "Aprendiz: repite el desafío", "min": 0, "max": 74 }
+    ],
+    "modulos": [
+      {
+        "id": "m1", "orden": 1, "nombre": "Trivia EPP Express",
+        "descripcion": "Elige el EPP correcto para cada situación del taller de Mecatrónica.",
+        "retos": [
+          {
+            "id": "m1_r1", "tipo": "opcion_multiple", "nivel": "1.1", "puntos": 10, "tiempo_segundos": 30,
+            "escenario": "En el taller de mecanizado, un aprendiz afila una broca en el esmeril de banco. Cada pasada lanza chispas y partículas incandescentes hacia su cara. ¿Qué protección ocular y facial necesita?",
+            "opciones": [
+              { "id": "A", "texto": "Sus lentes formulados de uso diario", "retroalimentacion": "El lente común no resiste impacto y no cubre los lados." },
+              { "id": "B", "texto": "Gafas de seguridad con protección lateral y careta facial", "retroalimentacion": "Las partículas salen a gran velocidad y desde varios ángulos. El escudo lateral frena lo que llega de costado y la careta cubre el rostro." },
+              { "id": "C", "texto": "Gafas oscuras de sol", "retroalimentacion": "Oscurecen, no tienen certificación de impacto y no cubren los costados." },
+              { "id": "D", "texto": "Ninguna, si trabaja rápido", "retroalimentacion": "Trabajar rápido no evita las chispas. Un fragmento a esa velocidad daña el ojo en una fracción de segundo." }
+            ],
+            "respuesta_correcta": "B",
+            "explicacion": "Con proyección de partículas se combinan gafas de seguridad con protección lateral y careta facial."
+          },
+          {
+            "id": "m1_r2", "tipo": "opcion_multiple", "nivel": "1.2", "puntos": 10, "tiempo_segundos": 30,
+            "escenario": "Vas a medir la tensión en los bornes de un tablero de 440 VAC que alimenta una banda transportadora. Por el procedimiento de la práctica, el tablero debe quedar energizado. ¿Qué EPP usas?",
+            "opciones": [
+              { "id": "A", "texto": "Guantes de nitrilo desechables", "retroalimentacion": "El nitrilo no aísla contra esa tensión." },
+              { "id": "B", "texto": "Guantes dieléctricos con protector de cuero, careta para arco eléctrico y calzado dieléctrico", "retroalimentacion": "A 440 V una falla puede producir descarga y arco eléctrico. Los guantes dieléctricos cuidan las manos, la careta cubre rostro y ojos, y el calzado evita que la corriente cierre por tus pies. Retira anillos y relojes metálicos." },
+              { "id": "C", "texto": "Guantes de carnaza", "retroalimentacion": "El cuero seco no está certificado como aislante y, si se humedece, conduce." },
+              { "id": "D", "texto": "Ninguno: 440 V es baja tensión y solo da un cosquilleo", "retroalimentacion": "440 V puede causar fibrilación y quemaduras graves." }
+            ],
+            "respuesta_correcta": "B",
+            "explicacion": "La mejor medida es desenergizar y bloquear. Si hay que medir con tensión, el EPP dieléctrico es la última barrera."
+          },
+          {
+            "id": "m1_r3", "tipo": "opcion_multiple", "nivel": "1.3", "puntos": 10, "tiempo_segundos": 30,
+            "escenario": "En la sala de compresores del laboratorio de neumática, el sonómetro marca 95 dBA. Un aprendiz hace el mantenimiento durante toda la jornada de 8 horas. ¿Qué EPP corresponde?",
+            "opciones": [
+              { "id": "A", "texto": "Bolitas de algodón", "retroalimentacion": "El algodón casi no atenúa." },
+              { "id": "B", "texto": "Tapones de inserción u orejeras con atenuación adecuada", "retroalimentacion": "95 dBA durante 8 horas supera el nivel de acción de 85 dBA. Los tapones u orejeras bien ajustados reducen la dosis de ruido." },
+              { "id": "C", "texto": "Audífonos con música a volumen bajo", "retroalimentacion": "Suman más sonido y tapan las alarmas." },
+              { "id": "D", "texto": "Ninguno: el ruido solo daña si duele", "retroalimentacion": "El daño es acumulativo e indoloro. Cuando aparece el zumbido, la pérdida ya es permanente." }
+            ],
+            "respuesta_correcta": "B",
+            "explicacion": "Por encima de 85 dBA en la jornada se exige protección auditiva con atenuación certificada."
+          },
+          {
+            "id": "m1_r4", "tipo": "opcion_multiple", "nivel": "1.4", "puntos": 10, "tiempo_segundos": 30,
+            "escenario": "Un aprendiz lava los engranajes de un reductor en una tina con desengrasante a base de solvente. El líquido salpica y el olor es fuerte. ¿Qué EPP elige?",
+            "opciones": [
+              { "id": "A", "texto": "Guantes de algodón", "retroalimentacion": "El algodón absorbe el solvente y lo mantiene contra la piel." },
+              { "id": "B", "texto": "Guantes de nitrilo de puño largo y monogafas antisalpicaduras", "retroalimentacion": "El nitrilo resiste solventes y aceites. El puño largo evita que el líquido entre por la muñeca y las monogafas sellan los ojos." },
+              { "id": "C", "texto": "Guantes de cuero", "retroalimentacion": "El cuero se empapa y resulta difícil de lavar." },
+              { "id": "D", "texto": "Guantes de látex desechables", "retroalimentacion": "El solvente degrada el látex delgado en pocos minutos." }
+            ],
+            "respuesta_correcta": "B",
+            "explicacion": "El material del guante debe resistir el químico y los ojos necesitan protección sellada."
+          },
+          {
+            "id": "m1_r5", "tipo": "opcion_multiple", "nivel": "1.5", "puntos": 10, "tiempo_segundos": 30,
+            "escenario": "Debes cambiar un sensor fotoeléctrico sobre el pórtico de una celda, a 3 m del piso. ¿Qué equipo te protege de una caída?",
+            "opciones": [
+              { "id": "A", "texto": "Cinturón de posicionamiento en la cintura", "retroalimentacion": "Sirve para posicionarse, no para detener una caída." },
+              { "id": "B", "texto": "Arnés de cuerpo completo con eslinga con absorbedor de energía, anclado a un punto certificado", "retroalimentacion": "El arnés reparte la fuerza de la caída entre pecho, muslos y pelvis, y el absorbedor reduce el impacto. En Colombia, desde 1,50 m se considera trabajo en alturas." },
+              { "id": "C", "texto": "Cuerda atada a la cintura y amarrada a la baranda de la celda", "retroalimentacion": "La baranda de la celda no es un anclaje resistente." },
+              { "id": "D", "texto": "Ninguno, si un compañero sostiene la escalera", "retroalimentacion": "Un compañero no detiene una caída." }
+            ],
+            "respuesta_correcta": "B",
+            "explicacion": "El sistema completo es arnés, eslinga con absorbedor y anclaje certificado."
+          }
+        ]
+      },
+      {
+        "id": "m2", "orden": 2, "nombre": "Decodificador de Señales",
+        "descripcion": "Lee la forma, el color y el pictograma de cada señal y decide qué te comunica.",
+        "retos": [
+          {
+            "id": "m2_r1", "tipo": "identificacion_visual", "nivel": "2.1", "puntos": 10, "tiempo_segundos": 30,
+            "escenario": "Frente al tablero de control del laboratorio ves esta señal. ¿Qué comunica?",
+            "categoria": "advertencia",
+            "visual": { "forma": "triangulo", "color_fondo": "amarillo", "color_borde": "negro", "pictograma": "rayo negro", "icono_lucide": "Zap" },
+            "opciones": [
+              { "id": "A", "texto": "Obligatorio usar guantes dieléctricos", "retroalimentacion": "La obligación se da en círculo azul." },
+              { "id": "B", "texto": "Advertencia: riesgo eléctrico", "retroalimentacion": "Triángulo amarillo con borde negro es advertencia. Avisa que adentro hay tensión peligrosa." },
+              { "id": "C", "texto": "Prohibido tocar el tablero", "retroalimentacion": "La prohibición se da en círculo rojo con barra diagonal." },
+              { "id": "D", "texto": "Ubicación de la planta de emergencia", "retroalimentacion": "El salvamento es verde y rectangular." }
+            ],
+            "respuesta_correcta": "B",
+            "explicacion": "La forma y el color se leen antes que el dibujo. Triángulo amarillo significa advertencia de peligro."
+          },
+          {
+            "id": "m2_r2", "tipo": "identificacion_visual", "nivel": "2.2", "puntos": 10, "tiempo_segundos": 30,
+            "escenario": "En la entrada de la celda robótica ves esta señal. ¿Qué significa?",
+            "categoria": "prohibicion",
+            "visual": { "forma": "circulo", "color_fondo": "blanco", "color_borde": "rojo", "pictograma": "silueta de persona cruzada por barra diagonal roja", "icono_lucide": "User" },
+            "opciones": [
+              { "id": "A", "texto": "Zona de tránsito de personal", "retroalimentacion": "Ignora la barra diagonal, que invierte el significado." },
+              { "id": "B", "texto": "Advertencia: robot en movimiento", "retroalimentacion": "El peligro es real, pero esa señal sería un triángulo amarillo y esta prohíbe una conducta." },
+              { "id": "C", "texto": "Prohibido el paso a personas no autorizadas", "retroalimentacion": "Círculo rojo con barra diagonal es prohibición. El brazo robótico se mueve rápido y no se detiene al ver a alguien." },
+              { "id": "D", "texto": "Punto de encuentro", "retroalimentacion": "El punto de encuentro es verde." }
+            ],
+            "respuesta_correcta": "C",
+            "explicacion": "La barra diagonal roja sobre un círculo rojo convierte el pictograma en una prohibición."
+          },
+          {
+            "id": "m2_r3", "tipo": "identificacion_visual", "nivel": "2.3", "puntos": 10, "tiempo_segundos": 30,
+            "escenario": "Junto al torno CNC ves esta señal. ¿Qué te ordena?",
+            "categoria": "obligacion",
+            "visual": { "forma": "circulo", "color_fondo": "azul", "color_borde": "azul", "pictograma": "gafas de seguridad blancas", "icono_lucide": "Glasses" },
+            "opciones": [
+              { "id": "A", "texto": "Prohibido usar gafas", "retroalimentacion": "La prohibición lleva borde y barra rojos." },
+              { "id": "B", "texto": "Advertencia: riesgo para los ojos", "retroalimentacion": "La advertencia es un triángulo amarillo." },
+              { "id": "C", "texto": "Obligatorio proteger los ojos", "retroalimentacion": "Círculo azul con pictograma blanco es obligación. En el torno saltan virutas y refrigerante, y las gafas son la barrera mínima." },
+              { "id": "D", "texto": "Lugar para guardar las gafas", "retroalimentacion": "Una señal informativa no tiene este formato." }
+            ],
+            "respuesta_correcta": "C",
+            "explicacion": "El azul sólido ordena una conducta. El pictograma indica cuál."
+          },
+          {
+            "id": "m2_r4", "tipo": "identificacion_visual", "nivel": "2.4", "puntos": 10, "tiempo_segundos": 30,
+            "escenario": "Una salpicadura de desengrasante cae en el ojo de un compañero. Buscas ayuda y ves esta señal. ¿Qué indica?",
+            "categoria": "salvamento",
+            "visual": { "forma": "cuadrado", "color_fondo": "verde", "color_borde": "verde", "pictograma": "ojo con gotas en blanco", "icono_lucide": "Droplets" },
+            "opciones": [
+              { "id": "A", "texto": "Obligatorio proteger los ojos", "retroalimentacion": "La obligación es azul y circular." },
+              { "id": "B", "texto": "Advertencia: riesgo de salpicadura", "retroalimentacion": "La advertencia es un triángulo amarillo." },
+              { "id": "C", "texto": "Prohibido lavarse en esta zona", "retroalimentacion": "Una prohibición sería un círculo rojo con barra diagonal." },
+              { "id": "D", "texto": "Estación lavaojos o ducha de emergencia", "retroalimentacion": "El verde indica salvamento y primeros auxilios. Hay que llevar al compañero a esa estación y lavar el ojo con agua abundante durante varios minutos." }
+            ],
+            "respuesta_correcta": "D",
+            "explicacion": "Verde significa socorro: lavaojos, botiquín y rutas de evacuación."
+          },
+          {
+            "id": "m2_r5", "tipo": "identificacion_visual", "nivel": "2.5", "puntos": 10, "tiempo_segundos": 30,
+            "escenario": "Sale humo de un tablero eléctrico. Entre el pasillo y la salida ves esta señal. ¿Qué indica?",
+            "categoria": "equipo_contra_incendio",
+            "visual": { "forma": "cuadrado", "color_fondo": "rojo", "color_borde": "rojo", "pictograma": "extintor blanco", "icono_lucide": "FireExtinguisher" },
+            "opciones": [
+              { "id": "A", "texto": "Prohibido el paso", "retroalimentacion": "El rojo circular con barra prohíbe, y este es un cuadrado." },
+              { "id": "B", "texto": "Advertencia: material inflamable", "retroalimentacion": "La advertencia es un triángulo amarillo." },
+              { "id": "C", "texto": "Ubicación del extintor (equipo contra incendio)", "retroalimentacion": "El rojo cuadrado marca equipos contra incendio. Para un tablero energizado se usa extintor de CO2 o de polvo químico seco, nunca agua." },
+              { "id": "D", "texto": "Salida de emergencia", "retroalimentacion": "La salida de emergencia es verde." }
+            ],
+            "respuesta_correcta": "C",
+            "explicacion": "Cuadrado rojo con pictograma blanco identifica el equipo contra incendio."
+          }
+        ]
+      },
+      {
+        "id": "m3", "orden": 3, "nombre": "Simulador de Inspección de Campo",
+        "descripcion": "Eres el inspector. Lee el escenario y elige la acción correctiva inmediata.",
+        "retos": [
+          {
+            "id": "m3_r1", "tipo": "caso_practico", "nivel": "3.1", "puntos": 25, "tiempo_segundos": 90,
+            "escenario": "Taller de mecanizado, 9:20 a. m. Un aprendiz opera un torno con el husillo girando, la puerta del protector abierta y el cabello largo suelto. Lleva anillo y pulsera de metal y guantes de tela. Con la mano acerca el calibrador a la pieza para medirla en marcha.",
+            "opciones": [
+              { "id": "A", "texto": "Esperar a que termine la pieza y darle recomendaciones", "retroalimentacion": "Deja correr minutos de riesgo." },
+              { "id": "B", "texto": "Hacerle señal para que oprima la parada, esperar a que el husillo se detenga por completo, y exigir que recoja el cabello, se quite anillo, pulsera y guantes y cierre el protector. Reanudar solo tras verificar", "retroalimentacion": "El cabello, las prendas y los guantes se enredan en piezas giratorias y arrastran la mano en un segundo. Se detiene la máquina antes de acercarse, se espera la parada total y se corrigen todos los factores. Medir con el husillo girando está prohibido." },
+              { "id": "C", "texto": "Gritarle por la espalda y jalarlo del brazo para apartarlo", "retroalimentacion": "El grito lo sobresalta y el jalón puede arrastrarlo hacia la pieza." },
+              { "id": "D", "texto": "Pedirle solo que se recoja el cabello y seguir", "retroalimentacion": "Corrige un solo factor, y el guante y la medición en marcha siguen ahí." }
+            ],
+            "respuesta_correcta": "B",
+            "explicacion": "Con varios peligros simultáneos en una máquina rotativa, primero se detiene la máquina y después se corrige todo."
+          },
+          {
+            "id": "m3_r2", "tipo": "caso_practico", "nivel": "3.2", "puntos": 25, "tiempo_segundos": 90,
+            "escenario": "Celda de manufactura, 2:30 p. m. Un aprendiz cambia un sensor inductivo en la banda transportadora con el PLC en RUN y el tablero energizado. Dice que el sensor es de 24 VDC y que no pasa nada. Un compañero está junto al pulsador de arranque y la banda mueve un rodillo a 20 cm de la mano del aprendiz.",
+            "opciones": [
+              { "id": "A", "texto": "Dejarlo continuar: 24 VDC es bajo riesgo", "retroalimentacion": "El peligro está en el movimiento, y los 24 VDC no importan para el atrapamiento." },
+              { "id": "B", "texto": "Detener la banda, desenergizar y aplicar bloqueo y etiquetado (candado y tarjeta), verificar ausencia de tensión con multímetro y despresurizar si hay neumática. Intervenir solo tras confirmar", "retroalimentacion": "El riesgo no es el sensor, sino que la banda arranque con la mano en el rodillo. El bloqueo y etiquetado evita un arranque accidental, y la verificación con multímetro confirma que no hay energía." },
+              { "id": "C", "texto": "Pedir al compañero que vigile el pulsador de arranque", "retroalimentacion": "Un compañero se distrae, y no es un dispositivo de bloqueo." },
+              { "id": "D", "texto": "Oprimir la parada de emergencia y dejar que trabaje", "retroalimentacion": "Una parada de emergencia puede rearmarse y no aísla la energía." }
+            ],
+            "respuesta_correcta": "B",
+            "explicacion": "Antes de intervenir una máquina se aísla toda la energía con bloqueo y etiquetado, y se verifica."
+          }
+        ]
+      }
+    ]
+  }
+};
+
+/* Si tu formulario tiene una pregunta de respuesta corta «Correo», pega aquí su número entry (solo los dígitos) */
+const FORM_EMAIL_ENTRY = '';
+function userGet(){try{return JSON.parse(localStorage.getItem('hse_user')||'{}')||{};}catch(e){return {};}}
+function userSet(v){try{localStorage.setItem('hse_user',JSON.stringify(v));}catch(e){}}
+const FORM_URL ='https://docs.google.com/forms/d/e/1FAIpQLSemgcuTgB04vJI3clD8JcsgDzJMgclk7NO0Yg-LsmA0rR5drQ/viewform';
+const G = DATA.juego;
+const app = document.getElementById('app');
+const LET = ['A','B','C','D'];
+let st = {};
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function bestGet(){try{return JSON.parse(localStorage.getItem('hse_best')||'null');}catch(e){return null;}}
+function bestSet(v){try{localStorage.setItem('hse_best',JSON.stringify(v));}catch(e){}}
+function totalMax(){var t=0;G.modulos.forEach(function(m){m.retos.forEach(function(r){t+=r.puntos;});});return t;}
+function modMax(m){return m.retos.reduce(function(a,r){return a+r.puntos;},0);}
+
+/* ---------- Señales dibujadas en SVG ---------- */
+function icon(name,c){
+  var f='fill="'+c+'"', s='fill="none" stroke="'+c+'" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"';
+  switch(name){
+    case 'Zap': return '<polygon '+f+' points="58,8 22,56 46,56 38,92 78,40 54,40"/>';
+    case 'User': return '<circle '+f+' cx="50" cy="28" r="14"/><path '+f+' d="M24 90 Q24 54 50 54 Q76 54 76 90 Z"/>';
+    case 'Glasses': return '<circle '+s+' cx="30" cy="52" r="17"/><circle '+s+' cx="70" cy="52" r="17"/><path '+s+' d="M47 50 Q50 44 53 50 M13 48 L6 38 M87 48 L94 38"/>';
+    case 'Droplets': return '<path '+s+' d="M12 36 Q50 6 88 36 Q50 66 12 36 Z"/><circle '+f+' cx="50" cy="36" r="9"/><path '+f+' d="M30 74 Q22 86 30 92 Q38 86 30 74Z"/><path '+f+' d="M50 78 Q42 90 50 96 Q58 90 50 78Z"/><path '+f+' d="M70 74 Q62 86 70 92 Q78 86 70 74Z"/>';
+    case 'FireExtinguisher': return '<rect '+f+' x="34" y="34" width="30" height="58" rx="8"/><rect '+f+' x="42" y="18" width="14" height="16" rx="3"/><path '+s+' d="M56 22 Q82 20 80 48"/><path '+s+' d="M30 20 L56 20"/>';
+  }
+  return '';
+}
+function sign(v){
+  var col={amarillo:'#FFD400',rojo:'#D71920',azul:'#0057B8',verde:'#009A44',negro:'#111',blanco:'#fff'};
+  var fondo=col[v.color_fondo], borde=col[v.color_borde], shape='', ic='';
+  function place(x,y,sc,c){return '<g transform="translate('+x+','+y+') scale('+sc+')">'+icon(v.icono_lucide,c)+'</g>';}
+  if(v.forma==='triangulo'){
+    shape='<polygon points="80,10 152,140 8,140" fill="'+fondo+'" stroke="'+borde+'" stroke-width="10" stroke-linejoin="round"/>';
+    ic=place(52,62,0.56,'#111');
+  } else if(v.forma==='circulo'){
+    shape='<circle cx="80" cy="80" r="70" fill="'+fondo+'" stroke="'+borde+'" stroke-width="12"/>';
+    ic=place(40,40,0.8,v.color_fondo==='blanco'?'#111':'#fff');
+    if(v.color_borde==='rojo'){ic+='<line x1="30" y1="30" x2="130" y2="130" stroke="#D71920" stroke-width="12" stroke-linecap="round"/>';}
+  } else {
+    shape='<rect x="10" y="10" width="140" height="140" rx="14" fill="'+fondo+'"/>';
+    ic=place(40,40,0.8,'#fff');
+  }
+  return '<svg class="sign" viewBox="0 0 160 160" role="img" aria-label="Señal de seguridad: '+esc(v.pictograma)+'">'+shape+ic+'</svg>';
+}
+
+/* ---------- Sonido (Web Audio, sin archivos externos) ---------- */
+var AC=null, sonidoOn=true;
+try{ if(localStorage.getItem('hse_snd')==='0'){sonidoOn=false;} }catch(e){}
+function audio(){
+  try{
+    if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();}
+    if(AC.state==='suspended'){AC.resume();}
+  }catch(e){AC=null;}
+  return AC;
+}
+function nota(freq,ini,dur,tipo,vol){
+  var o=AC.createOscillator(), g=AC.createGain();
+  o.type=tipo; o.frequency.value=freq;
+  g.gain.setValueAtTime(0.0001,AC.currentTime+ini);
+  g.gain.exponentialRampToValueAtTime(vol,AC.currentTime+ini+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+ini+dur);
+  o.connect(g); g.connect(AC.destination);
+  o.start(AC.currentTime+ini); o.stop(AC.currentTime+ini+dur+0.05);
+}
+function sostenida(freq,dur,tipo,vol){
+  var o=AC.createOscillator(), g=AC.createGain(), t=AC.currentTime;
+  o.type=tipo; o.frequency.value=freq;
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol,t+0.03);
+  g.gain.setValueAtTime(vol,t+dur-0.12);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(AC.destination);
+  o.start(t); o.stop(t+dur+0.05);
+}
+function sonar(acierto){
+  if(!sonidoOn||!audio()){return;}
+  if(acierto){
+    /* campanita agradable: arpegio ascendente do-mi-sol-do */
+    nota(523.25,0,0.35,'sine',0.25);
+    nota(659.25,0.12,0.35,'sine',0.25);
+    nota(783.99,0.24,0.35,'sine',0.25);
+    nota(1046.5,0.36,0.6,'sine',0.25);
+  } else {
+    /* timbre chillón y sostenido (2,4 s): tonos agudos que chocan entre sí */
+    sostenida(1850,2.4,'square',0.16);
+    sostenida(1895,2.4,'square',0.16);
+    sostenida(2790,2.4,'sawtooth',0.07);
+  }
+}
+function setSonido(v){
+  sonidoOn=v;
+  try{localStorage.setItem('hse_snd',v?'1':'0');}catch(e){}
+  var b=document.getElementById('snd');
+  b.textContent=v?'🔊 Sonido: sí':'🔇 Sonido: no';
+  b.setAttribute('aria-pressed',v?'true':'false');
+}
+
+/* ---------- Pantallas ---------- */
+function render(h){app.innerHTML=h;window.scrollTo(0,0);}
+
+function inicio(){
+  var b=bestGet(), u=userGet();
+  render('<div class="card"><h1>'+esc(G.titulo)+'</h1>'+
+    '<p>Eres el inspector de seguridad del taller. Superarás 3 módulos: <b>EPP</b>, <b>señales</b> y <b>casos de campo</b>. '+
+    'Cada respuesta te explica por qué es correcta y por qué las otras son peligrosas.</p>'+
+    '<p class="muted">Puntaje máximo: '+totalMax()+' puntos. Hay un temporizador en cada reto.</p>'+
+    (b?'<p class="muted">Tu mejor resultado: <b>'+b.score+'</b> puntos ('+esc(b.rank)+')</p>':'')+
+    '<label for="nom"><b>Tu nombre (de pila o alias)</b></label><input id="nom" type="text" maxlength="40" autocomplete="name" placeholder="Escribe tu nombre" value="'+esc(u.name||'')+'">'+
+    '<label for="mail"><b>Tu correo</b></label><input id="mail" type="email" maxlength="80" autocomplete="email" placeholder="nombre@correo.com" value="'+esc(u.email||'')+'">'+
+    '<p class="muted">Tu nombre y tu correo se guardan en este celular para tus próximos intentos. Si juega otra persona, cámbialos aquí.</p>'+
+    '<p id="err" role="alert" style="color:#D71920;font-weight:700"></p>'+
+    '<button class="go" id="start">Comenzar</button></div>');
+  document.getElementById('start').onclick=function(){
+    audio();
+    var n=document.getElementById('nom').value.trim()||'Aprendiz';
+    var em=document.getElementById('mail').value.trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){
+      document.getElementById('err').textContent='Escribe un correo válido, por ejemplo nombre@correo.com';
+      document.getElementById('mail').focus(); return;
+    }
+    userSet({name:n,email:em});
+    st={name:n,email:em,m:0,r:0,score:0,modScores:G.modulos.map(function(){return 0;}),fails:[],timer:null};
+    introModulo();
+  };
+}
+
+function introModulo(){
+  var m=G.modulos[st.m];
+  render('<div class="card"><span class="chip">Módulo '+m.orden+' de '+G.modulos.length+'</span>'+
+    '<h2>'+esc(m.nombre)+'</h2><p>'+esc(m.descripcion)+'</p>'+
+    '<p class="muted">'+m.retos.length+' retos · '+modMax(m)+' puntos</p>'+
+    '<button class="go" id="mgo">Empezar módulo</button></div>');
+  document.getElementById('mgo').onclick=pregunta;
+}
+
+function pregunta(){
+  var m=G.modulos[st.m], r=m.retos[st.r];
+  st.opts=shuffle(r.opciones); st.answered=false; st.left=r.tiempo_segundos;
+  var h='<div class="card"><div class="top"><span class="chip">'+esc(m.nombre)+'</span><span>Puntos: <b id="sc">'+st.score+'</b></span><span id="tm" class="chip">⏱ '+st.left+' s</span></div>'+
+    '<div class="bar" aria-hidden="true"><div style="width:'+(st.r/m.retos.length*100)+'%"></div></div>'+
+    '<p class="muted">Reto '+(st.r+1)+' de '+m.retos.length+' · vale '+r.puntos+' puntos</p>'+
+    '<h2>'+esc(r.escenario)+'</h2>'+(r.visual?sign(r.visual):'')+'<div id="opts">';
+  st.opts.forEach(function(o,i){
+    h+='<button class="btn" data-i="'+i+'"><span class="l">'+LET[i]+'</span>'+esc(o.texto)+'</button>';
+  });
+  h+='</div><div id="fb" aria-live="polite"></div></div>';
+  render(h);
+  Array.prototype.forEach.call(document.querySelectorAll('#opts .btn'),function(b){
+    b.onclick=function(){responder(parseInt(b.getAttribute('data-i'),10));};
+  });
+  clearInterval(st.timer);
+  st.timer=setInterval(function(){
+    st.left--;
+    var t=document.getElementById('tm'); if(t){t.textContent='⏱ '+Math.max(st.left,0)+' s';}
+    if(st.left<=0){responder(null);}
+  },1000);
+}
+
+function responder(i){
+  if(st.answered){return;}
+  st.answered=true; clearInterval(st.timer);
+  var m=G.modulos[st.m], r=m.retos[st.r];
+  var elegida=(i===null)?null:st.opts[i];
+  var ok=!!elegida && elegida.id===r.respuesta_correcta;
+  var correcta=r.opciones.filter(function(o){return o.id===r.respuesta_correcta;})[0];
+  sonar(ok);
+  if(ok){st.score+=r.puntos; st.modScores[st.m]+=r.puntos;}
+  else{st.fails.push({n:r.nivel,esc:r.escenario,ok:correcta.texto});}
+  Array.prototype.forEach.call(document.querySelectorAll('#opts .btn'),function(b,k){
+    b.disabled=true;
+    if(st.opts[k].id===r.respuesta_correcta){b.classList.add('ok');}
+    else if(k===i){b.classList.add('bad');}
+  });
+  var sc=document.getElementById('sc'); if(sc){sc.textContent=st.score;}
+  var h='<div class="fb'+(ok?'':' bad')+'">';
+  if(ok){h+='<p><b>✅ Correcto. +'+r.puntos+' puntos</b></p><p>'+esc(elegida.retroalimentacion)+'</p>';}
+  else if(!elegida){h+='<p><b>⏰ Se acabó el tiempo. 0 puntos</b></p><p><b>La respuesta correcta era:</b> '+esc(correcta.texto)+'</p><p>'+esc(correcta.retroalimentacion)+'</p>';}
+  else{h+='<p><b>❌ Incorrecto. 0 puntos</b></p><p><b>Por qué es peligrosa tu respuesta:</b> '+esc(elegida.retroalimentacion)+'</p>'+
+    '<p><b>La respuesta correcta era:</b> '+esc(correcta.texto)+'</p><p>'+esc(correcta.retroalimentacion)+'</p>';}
+  h+='<p><b>Para recordar:</b> '+esc(r.explicacion)+'</p></div>';
+  var ultimo=(st.r===m.retos.length-1 && st.m===G.modulos.length-1);
+  h+='<button class="go" id="nx">'+(ultimo?'Ver resultados':'Siguiente')+'</button>';
+  document.getElementById('fb').innerHTML=h;
+  var nx=document.getElementById('nx'); nx.onclick=siguiente; nx.focus();
+}
+
+function siguiente(){
+  var m=G.modulos[st.m]; st.r++;
+  if(st.r>=m.retos.length){
+    st.m++; st.r=0;
+    if(st.m>=G.modulos.length){final();return;}
+    introModulo();return;
+  }
+  pregunta();
+}
+
+function final(){
+  var tot=st.score, max=totalMax();
+  var rk=G.rangos.filter(function(x){return tot>=x.min && tot<=x.max;})[0]||G.rangos[G.rangos.length-1];
+  var b=bestGet(); if(!b||tot>b.score){bestSet({score:tot,rank:rk.nombre});}
+  var h='<div class="card"><h2>Resultado de '+esc(st.name)+'</h2><p class="big">'+tot+' / '+max+'</p>'+
+    '<div class="rank">'+esc(rk.nombre)+'</div><table><tr><th>Módulo</th><th>Puntos</th></tr>';
+  G.modulos.forEach(function(m,k){h+='<tr><td>'+esc(m.nombre)+'</td><td>'+st.modScores[k]+' / '+modMax(m)+'</td></tr>';});
+  h+='</table>';
+  if(st.fails.length){
+    h+='<h3>Repasa estos puntos</h3>';
+    st.fails.forEach(function(f){h+='<div class="rev"><p class="muted">Reto '+esc(f.n)+': '+esc(f.esc)+'</p><p><b>Correcta:</b> '+esc(f.ok)+'</p></div>';});
+  } else {h+='<p><b>Sin errores. Excelente criterio de inspector.</b></p>';}
+  var url=FORM_URL+'?usp=pp_url&entry.762549028='+encodeURIComponent(st.name)+
+    '&entry.1494070472='+encodeURIComponent(tot)+'&entry.581101443='+encodeURIComponent(rk.nombre)+
+    '&emailAddress='+encodeURIComponent(st.email)+
+    (FORM_EMAIL_ENTRY?'&entry.'+FORM_EMAIL_ENTRY+'='+encodeURIComponent(st.email):'');
+  h+='<a class="go" id="enviar" href="'+url+'" target="_blank" rel="noopener">Enviar mi resultado al ranking</a>'+
+    '<p class="muted">Se abre un formulario con tu nombre, puntaje y rango ya escritos. Solo pulsa «Enviar».</p>';
+  h+='<button class="go" id="again">Jugar de nuevo</button></div>';
+  render(h);
+  document.getElementById('again').onclick=inicio;
+}
+
+document.getElementById('snd').onclick=function(){setSonido(!sonidoOn); if(sonidoOn){sonar(true);}};
+setSonido(sonidoOn);
+inicio();
+</script>
+</body>
+</html>
